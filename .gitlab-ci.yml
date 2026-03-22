@@ -1,0 +1,21 @@
+stages:
+  - build
+
+variables:
+  # Ye hamare Docker image ka naam aur tag set karega
+  DOCKER_IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+
+build_image:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  script:
+    - echo "GitLab Registry mein login kar rahe hain..."
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    
+    - echo "Dockerfile se Image ban raha hai..."
+    - docker build -t $DOCKER_IMAGE_NAME .
+    
+    - echo "Image tayar hai! Registry mein push kar rahe hain..."
+    - docker push $DOCKER_IMAGE_NAME
