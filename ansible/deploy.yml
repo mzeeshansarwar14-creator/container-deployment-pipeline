@@ -3,39 +3,35 @@
   hosts: webserver
   become: yes
   tasks:
-    - name: Update all packages
+    - name: Install Docker and Dependencies
       dnf:
-        name: "*"
-        state: latest
-
-    - name: Install Docker
-      dnf:
-        name: docker
+        name: 
+          - docker
+          - python3-pip
         state: present
 
-    - name: Start and Enable Docker
+    - name: Install Docker Python Library
+      pip:
+        name: docker
+        executable: pip3
+
+    - name: Start Docker Service
       systemd:
         name: docker
         state: started
         enabled: yes
 
-    - name: Add ec2-user to docker group
-      user:
-        name: ec2-user
-        groups: docker
-        append: yes
-
-    - name: Login to GitLab Registry
+    - name: Docker Login to GitLab
       docker_login:
-        registry_url: "{{ lookup('env', 'CI_REGISTRY') }}"
-        username: "{{ lookup('env', 'CI_REGISTRY_USER') }}"
-        password: "{{ lookup('env', 'CI_REGISTRY_PASSWORD') }}"
+        registry_url: "{{ CI_REGISTRY }}"
+        username: "{{ CI_REGISTRY_USER }}"
+        password: "{{ CI_REGISTRY_PASSWORD }}"
 
-    - name: Pull and Run Docker Container
+    - name: Run React App Container
       docker_container:
         name: react-frontend
-        image: "{{ lookup('env', 'DOCKER_IMAGE_NAME') }}"
+        image: "{{ DOCKER_IMAGE_NAME }}"
         state: started
-        restart_policy: always
+        recreate: yes
         published_ports:
           - "80:80"

@@ -1,38 +1,32 @@
 stages:
   - build
-  - infrastructure
+  # - infrastructure  # <-- Isko humne filhal band kar diya hai
   - deploy
 
 variables:
   DOCKER_IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-  ANSIBLE_HOST_KEY_CHECKING: "False" # Issue #1 Fix (SSH Fingerprint)
+  ANSIBLE_HOST_KEY_CHECKING: "False"
 
-# Stage 1: React App ka Docker Image banana
 build_image:
   stage: build
   image: docker:24.0.5
   services:
     - docker:24.0.5-dind
   script:
-    - echo "GitLab Registry mein login ho raha hai..."
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - echo "Dabba (Image) pack ho raha hai..."
     - docker build -t $DOCKER_IMAGE_NAME .
-    - echo "Dabba godaam mein bhej rahe hain..."
     - docker push $DOCKER_IMAGE_NAME
 
-# Stage 2: Terraform se AWS Server (t3.micro) banana
-build_server:
-  stage: infrastructure
-  image: 
-    name: hashicorp/terraform:latest
-    entrypoint: [""]
-  script:
-    - cd terraform
-    - terraform init
-    - terraform apply -auto-approve
+# build_server:
+#   stage: infrastructure
+#   image: 
+#     name: hashicorp/terraform:latest
+#     entrypoint: [""]
+#   script:
+#     - cd terraform
+#     - terraform init
+#     - terraform apply -auto-approve
 
-# Stage 3: Ansible se App Live karna (All Fixes Included)
 deploy_app:
   stage: deploy
   image: alpine:latest
@@ -43,7 +37,4 @@ deploy_app:
     - chmod 400 ansible/id_rsa
   script:
     - cd ansible
-    - # Ansible playbook chalana aur variables pass karna
-    - ansible-playbook -i inventory.ini deploy.yml \
-        --private-key id_rsa \
-        --extra-vars "CI_REGISTRY=$CI_REGISTRY CI_REGISTRY_USER=$CI_REGISTRY_USER CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD DOCKER_IMAGE_NAME=$DOCKER_IMAGE_NAME"
+    - ansible-playbook -i inventory.ini deploy.yml --private-key id_rsa --extra-vars "CI_REGISTRY=$CI_REGISTRY CI_REGISTRY_USER=$CI_REGISTRY_USER CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD DOCKER_IMAGE_NAME=$DOCKER_IMAGE_NAME"
