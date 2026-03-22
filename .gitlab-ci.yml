@@ -1,11 +1,11 @@
 stages:
   - build
-  - infrastructure # Naya stage: Server banane ke liye
+  - infrastructure
 
 variables:
   DOCKER_IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
 
-# Stage 1: Docker Image Banana (Purana wala)
+# Stage 1: Docker Image Banana
 build_image:
   stage: build
   image: docker:24.0.5
@@ -19,10 +19,12 @@ build_image:
     - echo "Image tayar hai! Registry mein push kar rahe hain..."
     - docker push $DOCKER_IMAGE_NAME
 
-# Stage 2: Terraform se AWS par Server Banana (Naya)
+# Stage 2: Terraform se AWS par Server Banana (Entrypoint fix ke sath)
 build_server:
   stage: infrastructure
-  image: hashicorp/terraform:latest
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
   script:
     - echo "Terraform ka kaam shuru ho raha hai..."
     - cd terraform
