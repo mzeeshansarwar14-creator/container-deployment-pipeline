@@ -3,17 +3,13 @@
   hosts: webserver
   become: yes
   tasks:
-    - name: Install Docker and Dependencies
-      dnf:
+    - name: Update apt cache and install Docker & Dependencies
+      apt:
         name: 
-          - docker
-          - python3-pip
+          - docker.io
+          - python3-docker
         state: present
-
-    - name: Install Docker Python Library
-      pip:
-        name: docker
-        executable: pip3
+        update_cache: yes
 
     - name: Start Docker Service
       systemd:
