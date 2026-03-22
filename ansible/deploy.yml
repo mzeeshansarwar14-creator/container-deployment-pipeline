@@ -1,0 +1,41 @@
+---
+- name: Deploy Docker React App
+  hosts: webserver
+  become: yes
+  tasks:
+    - name: Update all packages
+      dnf:
+        name: "*"
+        state: latest
+
+    - name: Install Docker
+      dnf:
+        name: docker
+        state: present
+
+    - name: Start and Enable Docker
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add ec2-user to docker group
+      user:
+        name: ec2-user
+        groups: docker
+        append: yes
+
+    - name: Login to GitLab Registry
+      docker_login:
+        registry_url: "{{ lookup('env', 'CI_REGISTRY') }}"
+        username: "{{ lookup('env', 'CI_REGISTRY_USER') }}"
+        password: "{{ lookup('env', 'CI_REGISTRY_PASSWORD') }}"
+
+    - name: Pull and Run Docker Container
+      docker_container:
+        name: react-frontend
+        image: "{{ lookup('env', 'DOCKER_IMAGE_NAME') }}"
+        state: started
+        restart_policy: always
+        published_ports:
+          - "80:80"
