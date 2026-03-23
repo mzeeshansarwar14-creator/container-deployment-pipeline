@@ -2,6 +2,7 @@ stages:
   - build
   - infrastructure
   - deploy
+  - destroy
 
 variables:
   DOCKER_IMAGE_NAME: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
@@ -26,11 +27,10 @@ build_server:
     - cd terraform
     - terraform init
     - terraform apply -auto-approve
-    # Terraform se IP nikal kar ek file mein save kar rahay hain
     - terraform output -raw server_ip > ../server_ip.txt
   artifacts:
     paths:
-      - server_ip.txt  # Is file ko aage deploy stage ke liye safe kar rahay hain
+      - server_ip.txt
 
 deploy_app:
   stage: deploy
@@ -42,8 +42,20 @@ deploy_app:
     - chmod 400 id_rsa
   script:
     - cd ansible
-    # File se IP utha kar variable mein daal rahay hain
     - export SERVER_IP=$(cat ../server_ip.txt)
-    - echo "Ansible ab is naye IP par deploy kar raha hai -> $SERVER_IP"
-    # Ansible ab static inventory.ini ke bajaye is dynamic IP par chalega
+    - echo "Deploying to -> $SERVER_IP"
     - ansible-playbook -i "$SERVER_IP," -u ubuntu --private-key ../id_rsa deploy.yml --extra-vars "CI_REGISTRY=$CI_REGISTRY CI_REGISTRY_USER=$CI_REGISTRY_USER CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD DOCKER_IMAGE_NAME=$DOCKER_IMAGE_NAME"
+
+# ==========================================
+# STAGE 4: WIPE EVERYTHING (Manual Trigger)
+# ==========================================
+destroy_server:
+  stage: destroy
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
+  script:
+    - cd terraform
+    - terraform init
+    - terraform destroy -auto-approve
+  when: manual
