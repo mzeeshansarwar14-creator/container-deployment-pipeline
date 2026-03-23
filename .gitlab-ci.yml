@@ -1,6 +1,6 @@
 stages:
   - build
-  # - infrastructure  # <-- Isko humne filhal band kar diya hai
+  - infrastructure  # <-- Lo bhai, wapas ON kar diya bina S3 ke!
   - deploy
 
 variables:
@@ -13,19 +13,20 @@ build_image:
   services:
     - docker:24.0.5-dind
   script:
+    - echo "GitLab Registry mein login ho raha hai..."
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $DOCKER_IMAGE_NAME .
     - docker push $DOCKER_IMAGE_NAME
 
-# build_server:
-#   stage: infrastructure
-#   image: 
-#     name: hashicorp/terraform:latest
-#     entrypoint: [""]
-#   script:
-#     - cd terraform
-#     - terraform init
-#     - terraform apply -auto-approve
+build_server:
+  stage: infrastructure
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
+  script:
+    - cd terraform
+    - terraform init
+    - terraform apply -auto-approve
 
 deploy_app:
   stage: deploy
