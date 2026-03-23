@@ -1,6 +1,6 @@
 stages:
   - build
-  # - infrastructure  # <-- S3 nahi hai, isliye isko wapas band kar diya
+  - infrastructure  # <-- Isko humne proper ON kar diya hai
   - deploy
 
 variables:
@@ -17,15 +17,15 @@ build_image:
     - docker build -t $DOCKER_IMAGE_NAME .
     - docker push $DOCKER_IMAGE_NAME
 
-# build_server:
-#   stage: infrastructure
-#   image: 
-#     name: hashicorp/terraform:latest
-#     entrypoint: [""]
-#   script:
-#     - cd terraform
-#     - terraform init
-#     - terraform apply -auto-approve
+build_server:
+  stage: infrastructure
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
+  script:
+    - cd terraform
+    - terraform init
+    - terraform apply -auto-approve
 
 deploy_app:
   stage: deploy
