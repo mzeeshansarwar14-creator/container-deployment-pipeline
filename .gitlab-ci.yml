@@ -1,6 +1,6 @@
 stages:
   - build
-  - infrastructure  # <-- Isko humne proper ON kar diya hai
+  - infrastructure
   - deploy
 
 variables:
@@ -26,6 +26,11 @@ build_server:
     - cd terraform
     - terraform init
     - terraform apply -auto-approve
+    # Terraform se IP nikal kar ek file mein save kar rahay hain
+    - terraform output -raw server_ip > ../server_ip.txt
+  artifacts:
+    paths:
+      - server_ip.txt  # Is file ko aage deploy stage ke liye safe kar rahay hain
 
 deploy_app:
   stage: deploy
@@ -33,8 +38,12 @@ deploy_app:
   before_script:
     - apk add --no-cache ansible openssh-client python3 py3-pip
     - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ansible/id_rsa
-    - chmod 400 ansible/id_rsa
+    - echo "$SSH_PRIVATE_KEY" > id_rsa
+    - chmod 400 id_rsa
   script:
     - cd ansible
-    - ansible-playbook -i inventory.ini deploy.yml --private-key id_rsa --extra-vars "CI_REGISTRY=$CI_REGISTRY CI_REGISTRY_USER=$CI_REGISTRY_USER CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD DOCKER_IMAGE_NAME=$DOCKER_IMAGE_NAME"
+    # File se IP utha kar variable mein daal rahay hain
+    - export SERVER_IP=$(cat ../server_ip.txt)
+    - echo "Ansible ab is naye IP par deploy kar raha hai -> $SERVER_IP"
+    # Ansible ab static inventory.ini ke bajaye is dynamic IP par chalega
+    - ansible-playbook -i "$SERVER_IP," -u ubuntu --private-key ../id_rsa deploy.yml --extra-vars "CI_REGISTRY=$CI_REGISTRY CI_REGISTRY_USER=$CI_REGISTRY_USER CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD DOCKER_IMAGE_NAME=$DOCKER_IMAGE_NAME"

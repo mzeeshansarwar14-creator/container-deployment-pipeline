@@ -41,3 +41,7 @@ resource "aws_instance" "docker_server" {
     Name = "Docker-React-Server"
   }
 }
+output "server_ip" {
+  value       = aws_instance.docker_server.public_ip
+  description = "Ye hamare naye server ka IP hai"
+}
