@@ -1,6 +1,6 @@
 ---
 - name: Deploy Docker React App
-  hosts: webserver
+  hosts: all
   become: yes
   tasks:
     - name: Update apt cache and install Docker & Dependencies
