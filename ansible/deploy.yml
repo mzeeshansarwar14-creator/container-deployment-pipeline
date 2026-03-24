@@ -1,12 +1,13 @@
 ---
-- name: Deploy Docker React App
+- name: Deploy Docker React App with Compose
   hosts: all
   become: yes
   tasks:
-    - name: Update apt cache and install Docker & Dependencies
+    - name: Update apt cache and install Docker & Compose
       apt:
         name: 
           - docker.io
+          - docker-compose-plugin  # <-- Compose install ho raha hai
           - python3-docker
         state: present
         update_cache: yes
@@ -23,11 +24,14 @@
         username: "{{ CI_REGISTRY_USER }}"
         password: "{{ CI_REGISTRY_PASSWORD }}"
 
-    - name: Run React App Container
-      docker_container:
-        name: react-frontend
-        image: "{{ DOCKER_IMAGE_NAME }}"
-        state: started
-        recreate: yes
-        published_ports:
-          - "80:80"
+    - name: Copy docker-compose.yml to AWS Server
+      copy:
+        src: ../docker-compose.yml  # <-- Aapke laptop se file uthayega
+        dest: /home/ubuntu/docker-compose.yml # <-- Server par yahan rakhega
+
+    - name: Run Docker Compose on Server
+      command: docker compose up -d  # <-- Purane 'docker run' ki jagah naya compose command
+      args:
+        chdir: /home/ubuntu  # <-- Server par is folder mein ja kar command chalayega
+      environment:
+        DOCKER_IMAGE_NAME: "{{ DOCKER_IMAGE_NAME }}" # <-- GitLab wali image ka naam compose ko dega

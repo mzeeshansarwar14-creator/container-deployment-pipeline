@@ -1,7 +1,8 @@
 services:
   # Service 1: Hamari React App (Frontend)
   frontend-app:
-    build: .
+    # build: .  <-- Isko humne band kar diya hai
+    image: ${DOCKER_IMAGE_NAME} # <-- Ye nayi line hai GitLab ke liye
     ports:
       - "80:80"
     environment:
