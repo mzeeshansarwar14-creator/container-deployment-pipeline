@@ -2,10 +2,10 @@ provider "aws" {
   region = "ap-south-1" # Mumbai region
 }
 
-# Security Group: Raste kholne ke liye (SSH aur HTTP)
+# Security Group: Raste kholne ke liye (SSH, HTTP, aur Mongo Express)
 resource "aws_security_group" "docker_sg" {
   name        = "docker_web_sg"
-  description = "Allow SSH and HTTP for Docker App"
+  description = "Allow SSH, HTTP, and Mongo Express"
 
   ingress {
     from_port   = 22
@@ -21,6 +21,15 @@ resource "aws_security_group" "docker_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # mongo db unblocked port
+  ingress {
+    from_port   = 8081
+    to_port     = 8081
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Allow Mongo Express UI"
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -31,9 +40,9 @@ resource "aws_security_group" "docker_sg" {
 
 # EC2 Instance (Server)
 resource "aws_instance" "docker_server" {
-  ami           = "ami-05d2d839d4f73aafb" # Aapki di hui AMI
-  instance_type = "t3.micro"              # t3.micro set hai!
-  key_name      = "final-key"         # Yahan apni AWS .pem key ka naam daalna mat bhoolna
+  ami           = "ami-05d2d839d4f73aafb" 
+  instance_type = "t3.micro"              
+  key_name      = "final-key"         
 
   vpc_security_group_ids = [aws_security_group.docker_sg.id]
 
@@ -41,6 +50,7 @@ resource "aws_instance" "docker_server" {
     Name = "Docker-React-Server"
   }
 }
+
 output "server_ip" {
   value       = aws_instance.docker_server.public_ip
   description = "Ye hamare naye server ka IP hai"
