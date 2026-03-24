@@ -5,7 +5,7 @@ provider "aws" {
 # Security Group: Raste kholne ke liye (SSH, HTTP, aur Mongo Express)
 resource "aws_security_group" "docker_sg" {
   name        = "docker_web_sg"
-  description = "Allow SSH, HTTP, and Mongo Express"
+  description = "Allow SSH and HTTP for Docker App"
 
   ingress {
     from_port   = 22
