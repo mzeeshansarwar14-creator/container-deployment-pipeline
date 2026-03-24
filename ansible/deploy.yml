@@ -7,7 +7,7 @@
       apt:
         name: 
           - docker.io
-          - docker-compose  # <--- (Tabdeeli 1): 'plugin' ka lafz hata diya
+          - docker-compose
           - python3-docker
         state: present
         update_cache: yes
@@ -24,13 +24,17 @@
         username: "{{ CI_REGISTRY_USER }}"
         password: "{{ CI_REGISTRY_PASSWORD }}"
 
+    - name: Remove old React container (Port 80 conflict fix)
+      command: docker rm -f react-frontend
+      ignore_errors: yes  # Agar purana container nahi bhi hoga toh ye error nahi dega
+
     - name: Copy docker-compose.yml to AWS Server
       copy:
         src: ../docker-compose.yml  
         dest: /home/ubuntu/docker-compose.yml 
 
     - name: Run Docker Compose on Server
-      command: docker-compose up -d  # <--- (Tabdeeli 2): 'docker-compose' ke darmiyan hyphen (-) laga diya
+      command: docker-compose up -d
       args:
         chdir: /home/ubuntu  
       environment:
