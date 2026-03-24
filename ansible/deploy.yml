@@ -7,7 +7,7 @@
       apt:
         name: 
           - docker.io
-          - docker-compose-plugin  # <-- Compose install ho raha hai
+          - docker-compose  # <--- (Tabdeeli 1): 'plugin' ka lafz hata diya
           - python3-docker
         state: present
         update_cache: yes
@@ -26,12 +26,12 @@
 
     - name: Copy docker-compose.yml to AWS Server
       copy:
-        src: ../docker-compose.yml  # <-- Aapke laptop se file uthayega
-        dest: /home/ubuntu/docker-compose.yml # <-- Server par yahan rakhega
+        src: ../docker-compose.yml  
+        dest: /home/ubuntu/docker-compose.yml 
 
     - name: Run Docker Compose on Server
-      command: docker compose up -d  # <-- Purane 'docker run' ki jagah naya compose command
+      command: docker-compose up -d  # <--- (Tabdeeli 2): 'docker-compose' ke darmiyan hyphen (-) laga diya
       args:
-        chdir: /home/ubuntu  # <-- Server par is folder mein ja kar command chalayega
+        chdir: /home/ubuntu  
       environment:
-        DOCKER_IMAGE_NAME: "{{ DOCKER_IMAGE_NAME }}" # <-- GitLab wali image ka naam compose ko dega
+        DOCKER_IMAGE_NAME: "{{ DOCKER_IMAGE_NAME }}"
